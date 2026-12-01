@@ -48,7 +48,31 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;borde
 .usage code{font-size:12.5px;background:var(--bg);padding:1px 5px;border-radius:5px}
 .links{display:flex;gap:8px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;text-decoration:none;padding:6px 12px;border-radius:8px;border:1px solid var(--line);color:var(--ink);background:var(--surface);white-space:nowrap}
+.btn{font-family:inherit;cursor:pointer}
 .btn:hover{border-color:var(--brand);color:var(--brand-ink)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-ink);color:#fff}
+
+/* File viewer dialog (manifest / head snippet) */
+dialog{width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 64px);padding:0;border:0;border-radius:var(--radius);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0 / .25)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgb(29 27 32 / .5)}
+.dlg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 0}
+.dlg-head h3{margin:0;font-size:17px}
+.dlg-head p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.dlg-head p code{font-size:12px;background:var(--bg);padding:1px 5px;border-radius:5px}
+.dlg-close{border:0;background:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:6px}
+.dlg-close:hover{color:var(--ink);background:var(--bg)}
+.code-wrap{position:relative;margin:14px 20px 0;flex:1 1 auto;min-height:0;display:flex}
+.icon-btn{position:absolute;top:8px;right:8px;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.icon-btn:hover:not(:disabled){color:var(--brand-ink);border-color:var(--brand)}
+.icon-btn:disabled{opacity:.4;cursor:default}
+.icon-btn .i-done,.icon-btn.done .i-copy{display:none}
+.icon-btn.done .i-done{display:block}
+.icon-btn.done{color:#1a7f37;border-color:#1a7f37}
+dialog pre{flex:1 1 auto;margin:0;padding:12px 48px 12px 14px;overflow:auto;border-radius:10px;background:var(--bg);border:1px solid var(--line);font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;min-height:0}
+.dlg-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 20px 18px}
+.dlg-foot a{font-size:13px}
 
 /* Tiles */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px}
@@ -110,6 +134,27 @@ footer p{margin:0 0 6px}
 <footer class="wrap">
   <p><strong>Note:</strong> these icons were made for creativity and testing only. They are not the
   official icons or logos of the ABI MAP components.</p></footer>
+
+<dialog id="viewer" aria-labelledby="dlg-title">
+  <div class="dlg-head">
+    <div>
+      <h3 id="dlg-title"></h3>
+      <p id="dlg-hint"></p>
+    </div>
+    <button type="button" class="dlg-close" data-close aria-label="Close">×</button>
+  </div>
+  <div class="code-wrap">
+    <pre><code id="dlg-code"></code></pre>
+    <button type="button" class="icon-btn" id="dlg-copy" title="Copy" aria-label="Copy to clipboard">
+      <svg class="i-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+      <svg class="i-done" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </button>
+  </div>
+  <div class="dlg-foot">
+    <a id="dlg-open" href="#" target="_blank" rel="noopener">Open raw file</a>
+    <button type="button" class="btn" data-close>Close</button>
+  </div>
+</dialog>
 
 <script>
 // Folder id = directory in this repo = repository name under github.com/ABI-Software
@@ -184,8 +229,8 @@ function renderByFolder(folders) {
           <a class="btn" href="${repo(f)}" target="_blank" rel="noopener">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
             GitHub</a>
-          <a class="btn" href="${f.id}/manifest.webmanifest" target="_blank" rel="noopener">Manifest</a>
-          <a class="btn" href="${f.id}/head-snippet.html" target="_blank" rel="noopener">Head snippet</a>
+          <button type="button" class="btn" data-file="manifest" data-folder="${f.id}" aria-haspopup="dialog">Manifest</button>
+          <button type="button" class="btn" data-file="snippet" data-folder="${f.id}" aria-haspopup="dialog">Head snippet</button>
         </div>
       </div>
       <div class="grid">${TYPES.map((t) => tile(f, t, [t.label, t.size])).join("")}</div>
@@ -243,6 +288,68 @@ view.addEventListener("change", () => {
   render();
 });
 q.addEventListener("input", render);
+
+// File viewer: manifest and head snippet are shown as text in a dialog
+// (head-snippet.html only holds <link>/<meta> tags, so opening it shows a blank page).
+const FILES = {
+  manifest: { file: "manifest.webmanifest", title: "Web app manifest",
+    hint: (id) => `Serve as <code>/manifest.webmanifest</code> with the icons from <code>${id}/</code> at the site root.` },
+  snippet: { file: "head-snippet.html", title: "Head snippet",
+    hint: (id) => `Paste into the app's <code>&lt;head&gt;</code>, with the files from <code>${id}/</code> served at the site root.` },
+};
+const dlg = $("#viewer"), dlgCode = $("#dlg-code"), dlgCopy = $("#dlg-copy");
+let loadToken = 0;
+
+async function openFile(kind, id) {
+  const spec = FILES[kind], folder = FOLDERS.find((f) => f.id === id);
+  const path = `${id}/${spec.file}`;
+  $("#dlg-title").textContent = `${folder.name} · ${spec.title}`;
+  $("#dlg-hint").innerHTML = spec.hint(id);
+  $("#dlg-open").href = path;
+  dlgCode.textContent = "Loading…";
+  dlgCopy.disabled = true;
+  setCopyState("Copy", false);
+  dlg.showModal();
+  const token = ++loadToken; // ignore a slow response if another file was opened meanwhile
+  try {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(res.status);
+    const text = (await res.text()).trim();
+    if (token !== loadToken) return;
+    dlgCode.textContent = text;
+    dlgCopy.disabled = false;
+  } catch {
+    if (token !== loadToken) return;
+    dlgCode.textContent = "Could not load this file here (browsers block this when the page is opened from disk).\nUse “Open raw file” below, or view the page through a web server.";
+  }
+}
+
+list.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-file]");
+  if (btn) openFile(btn.dataset.file, btn.dataset.folder);
+});
+dlg.addEventListener("click", (e) => {
+  // close on the × / Close buttons, or a click on the backdrop
+  const r = dlg.getBoundingClientRect();
+  const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  if (e.target.closest("[data-close]") || (e.target === dlg && outside)) dlg.close();
+});
+function setCopyState(label, done) {
+  dlgCopy.title = label;
+  dlgCopy.setAttribute("aria-label", label === "Copy" ? "Copy to clipboard" : label);
+  dlgCopy.classList.toggle("done", done);
+}
+let copyTimer;
+dlgCopy.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(dlgCode.textContent);
+    setCopyState("Copied", true);
+  } catch {
+    setCopyState("Copy failed", false);
+  }
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => setCopyState("Copy", false), 1500);
+});
 render();
 </script>
 </body>
