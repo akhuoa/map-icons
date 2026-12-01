@@ -191,8 +191,8 @@ function renderByFolder(folders) {
     </section>`).join("");
 }
 
-function renderByType(folders) {
-  return TYPES.map((t) => `
+function renderByType(types) {
+  return types.map((t) => `
     <section class="section">
       <div class="section-head">
         <div>
@@ -200,24 +200,47 @@ function renderByType(folders) {
           <p class="usage">${t.usage}</p>
         </div>
       </div>
-      <div class="grid">${folders.map((f) => tile(f, t, [f.name, f.id])).join("")}</div>
+      <div class="grid">${FOLDERS.map((f) => tile(f, t, [f.name, f.id])).join("")}</div>
     </section>`).join("");
 }
 
+// Search follows the view: folder view filters folders (name / folder id),
+// icon type view filters icon types (label / file name / size).
+const matches = (term, ...fields) => !term || fields.some((s) => norm(s).includes(term));
+const PLACEHOLDER = {
+  folder: "Search by name or folder, e.g. map sidebar",
+  type: "Search by icon type, e.g. favicon, maskable, logo",
+};
+
 function render() {
   const term = norm(q.value);
-  const folders = FOLDERS.filter((f) => !term || norm(f.name).includes(term) || norm(f.id).includes(term));
-  count.textContent = `${folders.length} of ${FOLDERS.length} packs`;
-  if (!folders.length) {
-    list.innerHTML = `<p class="empty">No icon packs match “${esc(q.value)}”.</p>`;
+  const byType = view.value === "type";
+  const items = byType
+    ? TYPES.filter((t) => matches(term, t.label, t.file, t.size))
+    : FOLDERS.filter((f) => matches(term, f.name, f.id));
+  const total = byType ? TYPES.length : FOLDERS.length;
+  count.textContent = `${items.length} of ${total} ${byType ? "icon types" : "packs"}`;
+  if (!items.length) {
+    list.innerHTML = `<p class="empty">No ${byType ? "icon types" : "icon packs"} match “${esc(q.value)}”.</p>`;
     return;
   }
-  list.innerHTML = view.value === "type" ? renderByType(folders) : renderByFolder(folders);
+  list.innerHTML = byType ? renderByType(items) : renderByFolder(items);
+}
+
+function setView(v) {
+  view.value = v;
+  q.placeholder = PLACEHOLDER[v];
+  q.setAttribute("aria-label", v === "type" ? "Search icon types" : "Search icon packs");
 }
 
 // Keep the chosen view in the URL hash so it can be linked (#type / #folder).
-if (location.hash === "#type") view.value = "type";
-view.addEventListener("change", () => { history.replaceState(null, "", "#" + view.value); render(); });
+setView(location.hash === "#type" ? "type" : "folder");
+view.addEventListener("change", () => {
+  setView(view.value);
+  q.value = ""; // a folder search term means nothing in icon type view, and vice versa
+  history.replaceState(null, "", "#" + view.value);
+  render();
+});
 q.addEventListener("input", render);
 render();
 </script>
